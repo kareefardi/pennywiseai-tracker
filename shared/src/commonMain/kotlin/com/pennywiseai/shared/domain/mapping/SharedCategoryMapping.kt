@@ -247,7 +247,12 @@ object SharedCategoryMapping {
         "crispy chicken",
         "fried chicken",
         "golden meal",
-        "al hanayen"
+        "al hanayen",
+        // Egypt. Card SMS cut names at 15 characters.
+        "broccar", "gebhaly", "koffee k", "el labn", "el labnania", "bel-hanaa", "steakery", "beanos",
+        "papa joh", "munch shake", "munch   shake", "munch s", "pinkberry", "second cup", "chilis",
+        "chili s", "wimpy", "bruxies", "dancing goat", "cilantro", "what the crust", "tequila restaur",
+        "speciality coff"
     )
 
     private val GROCERY = setOf(
@@ -348,7 +353,9 @@ object SharedCategoryMapping {
         "aswaq",
         "alban and ajban",
         "c.town",
-        "c-town"
+        "c-town",
+        // Egypt: delivery apps, chains and the convenience stores at fuel stations.
+        "instashop", "breadfast", "seoudi", "circle k"
     )
 
     private val TRANSPORT = setOf(
@@ -395,7 +402,10 @@ object SharedCategoryMapping {
         "transport",
         "taxi",
         "jett",
-        "jopetrol"
+        "jopetrol",
+        // Egypt: fuel. Not a bare "total", which is an ordinary word.
+        "mobil", "mobilfift", "total golden", "totalgolden", "total road", "total nasr city",
+        "totalenergies"
     )
 
     private val SHOPPING = setOf(
@@ -550,7 +560,9 @@ object SharedCategoryMapping {
         "aliexpress",
         "arpico",
         "nolimit",
-        "lady j"
+        "lady j",
+        // Egypt.
+        "tradeline", "btech", "b.tech"
     )
 
     private val UTILITIES = setOf(
@@ -590,7 +602,9 @@ object SharedCategoryMapping {
         "jepco",
         "ideco",
         "miyahuna",
-        "efawateercom"
+        "efawateercom",
+        // Egypt: home internet.
+        "we-fbb-pre", "orange - home"
     )
 
     private val ENTERTAINMENT = setOf(
@@ -617,7 +631,15 @@ object SharedCategoryMapping {
         // Vuclip (Viu) video on demand, often billed through PayPal. Card SMS
         // cut the name to "VUCLIPM", which the whole-word match would miss.
         "vuclip",
-        "vuclipm"
+        "vuclipm",
+        // Egypt, and games and shows billed through Google Play.
+        "ticketsmarche", "crunchyroll", "crunchyroll.com", "hoyoverse", "google watch it", "google tasty tr"
+    )
+
+    // Apps and hosting billed again and again. Not a bare "claude": it is also a first name.
+    private val SUBSCRIPTIONS = setOf(
+        "google one", "google claude", "claude.ai", "anthropic", "google canva", "google capcut", "capcut",
+        "google instagra", "google getconta", "higgsfield", "hostinger", "name-cheap.com", "namecheap", "render.com"
     )
 
     private val HEALTHCARE = setOf(
@@ -647,7 +669,9 @@ object SharedCategoryMapping {
         "chemist", "chemists", "diagnostic", "diagnostics",
         // Jordan. "PHARMA" and "HOSPITA" are the 25-character cuts of
         // pharmacy and hospital ("JORDAN UNIVERSITY HOSPITA" was Education).
-        "pharma", "hospita", "biolab", "medlabs", "iherb"
+        "pharma", "hospita", "biolab", "medlabs", "iherb",
+        // Egypt.
+        "vezeeta", "ezaby", "pharmacies", "chefaa"
     )
 
     private val INVESTMENT = setOf(
@@ -936,6 +960,7 @@ object SharedCategoryMapping {
         Rule("Shopping", SHOPPING + SHOPPING_EXTENDED, SHOPPING_EXCLUDE),
         Rule("Bills & Utilities", UTILITIES),
         Rule("Entertainment", ENTERTAINMENT),
+        Rule("Subscriptions", SUBSCRIPTIONS),
         Rule("Healthcare", HEALTHCARE),
         Rule("Investments", INVESTMENT),
         Rule("Banking", BANKING),

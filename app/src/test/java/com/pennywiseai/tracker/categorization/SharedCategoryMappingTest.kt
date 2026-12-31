@@ -198,6 +198,41 @@ class SharedCategoryMappingTest {
         assertCategory("Mobile", "SHARMA MOBILE STORES")
     }
 
+    // --- Egypt ---
+
+    @Test
+    fun `Egyptian shops and services are recognised`() {
+        assertCategory("Food & Dining", "BROCCAR")
+        assertCategory("Food & Dining", "Paymob Koffee K")
+        assertCategory("Groceries", "INSTASHOP")
+        assertCategory("Groceries", "BREADFAST")
+        assertCategory("Groceries", "CIRCLE K EXAMPLE")
+        assertCategory("Transportation", "MOBIL EXAMPLE")
+        assertCategory("Transportation", "TOTAL GOLDEN SQ")
+        assertCategory("Bills & Utilities", "WE-FBB-Pre")
+        assertCategory("Entertainment", "TICKETSMARCHE")
+        assertCategory("Entertainment", "Google WATCH IT")
+        assertCategory("Entertainment", "Google Tasty Tr")
+        assertCategory("Entertainment", "CRUNCHYROLL.COM")
+        assertCategory("Healthcare", "VEZEETA")
+        assertCategory("Healthcare", "EL EZABY PH")
+        assertCategory("Shopping", "TRADELINE EXAMPLE")
+    }
+
+    @Test
+    fun `apps billed through Google Play are Subscriptions`() {
+        assertCategory("Subscriptions", "Google Claude b")
+        assertCategory("Subscriptions", "Google One")
+        assertCategory("Subscriptions", "Google CapCut V")
+    }
+
+    @Test
+    fun `Egyptian keywords leave people and ordinary words alone`() {
+        assertCategory("Others", "CLAUDE EXAMPLE")
+        assertCategory("Others", "TOTAL EXAMPLE SERVICES")
+        assertCategory("Mobile", "MOBILE EXAMPLE")
+    }
+
     // --- a subscription billed through PayPal is not shopping ---
 
     @Test
