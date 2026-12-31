@@ -207,9 +207,13 @@ class SharedCategoryMappingTest {
         assertCategory("Groceries", "INSTASHOP")
         assertCategory("Groceries", "BREADFAST")
         assertCategory("Groceries", "CIRCLE K EXAMPLE")
+        assertCategory("Groceries", "VOO APP")
+        assertCategory("Groceries", "NEGMET HELIOPOL")
         assertCategory("Transportation", "MOBIL EXAMPLE")
         assertCategory("Transportation", "TOTAL GOLDEN SQ")
         assertCategory("Bills & Utilities", "WE-FBB-Pre")
+        assertCategory("Bills & Utilities", "FLASH TECHNOLOG")
+        assertCategory("Bills & Utilities", "Flash Technologies")
         assertCategory("Entertainment", "TICKETSMARCHE")
         assertCategory("Entertainment", "Google WATCH IT")
         assertCategory("Entertainment", "Google Tasty Tr")
@@ -223,6 +227,7 @@ class SharedCategoryMappingTest {
     fun `apps billed through Google Play are Subscriptions`() {
         assertCategory("Subscriptions", "Google Claude b")
         assertCategory("Subscriptions", "Google One")
+        assertCategory("Subscriptions", "OBSIDIAN")
         assertCategory("Subscriptions", "Google CapCut V")
     }
 

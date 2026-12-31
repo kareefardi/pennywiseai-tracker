@@ -355,7 +355,7 @@ object SharedCategoryMapping {
         "c.town",
         "c-town",
         // Egypt: delivery apps, chains and the convenience stores at fuel stations.
-        "instashop", "breadfast", "seoudi", "circle k"
+        "instashop", "breadfast", "voo app", "seoudi", "negmet heliopol", "circle k"
     )
 
     private val TRANSPORT = setOf(
@@ -603,8 +603,8 @@ object SharedCategoryMapping {
         "ideco",
         "miyahuna",
         "efawateercom",
-        // Egypt: home internet.
-        "we-fbb-pre", "orange - home"
+        // Egypt: home internet, and the Flash app for phone and electricity bills.
+        "we-fbb-pre", "orange - home", "flash technolog"
     )
 
     private val ENTERTAINMENT = setOf(
@@ -639,7 +639,7 @@ object SharedCategoryMapping {
     // Apps and hosting billed again and again. Not a bare "claude": it is also a first name.
     private val SUBSCRIPTIONS = setOf(
         "google one", "google claude", "claude.ai", "anthropic", "google canva", "google capcut", "capcut",
-        "google instagra", "google getconta", "higgsfield", "hostinger", "name-cheap.com", "namecheap", "render.com"
+        "google instagra", "google getconta", "higgsfield", "hostinger", "name-cheap.com", "namecheap", "render.com", "obsidian"
     )
 
     private val HEALTHCARE = setOf(
