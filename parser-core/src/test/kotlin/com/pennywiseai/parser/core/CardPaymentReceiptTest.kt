@@ -10,7 +10,8 @@ import java.math.BigDecimal
 
 /** A card's "payment received" SMS says which card was paid, and still isn't a transaction (#1888). */
 class CardPaymentReceiptTest {
-    private fun receipt(bank: String, card: String?, amount: String) = CardPaymentReceipt(bank, card, BigDecimal(amount), "INR")
+    private fun receipt(bank: String, card: String?, amount: String, currency: String = "INR") =
+        CardPaymentReceipt(bank, card, BigDecimal(amount), currency)
 
     @TestFactory
     fun `reads each known card's receipt`(): List<DynamicTest> = listOf(
@@ -33,6 +34,16 @@ class CardPaymentReceiptTest {
             "JK-SLCBNK-T",
             "Repayment of Rs.2,418 received for the slice credit card. The amount has been credited to your card account - slice",
             receipt("Slice", null, "2418")
+        ),
+        Triple(
+            "CIB",
+            "تم سداد مبلغ 1234.56 جم فى بطاقتكم الائتمانية المنتهية بـ 1111 بتاريخ 01-02-26",
+            receipt("CIB Egypt", "1111", "1234.56", "EGP")
+        ),
+        Triple(
+            "CIB",
+            "يرجى العلم انه تم تنفيذ تحويل لحظي بمبلغ 700.00 جم إلى بطاقتك الائتمانية المنتهية بـ 1111 بتاريخ 01-02-26 للمزيد برجاء الاتصال بـ 10000",
+            receipt("CIB Egypt", "1111", "700.00", "EGP")
         ),
     ).map { (sender, message, expected) ->
         DynamicTest.dynamicTest(expected.bankName) {

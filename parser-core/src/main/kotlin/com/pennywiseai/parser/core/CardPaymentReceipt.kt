@@ -19,13 +19,18 @@ data class CardPaymentReceipt(val bankName: String, val cardLast4: String?, val 
             "Punjab National Bank" to """$RUPEES(?:/-)? has been received as payment towards your PNB credit card\s+(?:XX)?(\d{4})""",
             "Bank of Baroda" to """Payment of $RUPEES received for your BOBCARD ending (\d{4})""",
             "Slice" to """Repayment of $RUPEES received for the slice credit card""",
+            // A settlement, and an instant (IPN) transfer to the card.
+            "CIB Egypt" to """(?<![ء-ي])تم\s+(?:سداد|تنفيذ\s+تحويل\s+لحظي\s+ب)\s*مبلغ\s+([\d,]+(?:\.\d+)?)\s*جم\s+(?:فى|في|[إا]لى)\s+بطاقت(?:كم|ك)\s+الائتمانية\s+المنتهية\s+بـ?\s*(\d{4})""",
         ).mapValues { Regex(it.value, RegexOption.IGNORE_CASE) }
+
+        /** Banks above that don't bill in rupees. */
+        private val CURRENCIES = mapOf("CIB Egypt" to "EGP")
 
         fun parse(sender: String, message: String): CardPaymentReceipt? =
             BankParserFactory.getParsers(sender).firstNotNullOfOrNull { parser ->
                 val match = FORMATS[parser.getBankName()]?.find(message)
                 val amount = match?.groupValues?.get(1)?.replace(",", "")?.toBigDecimalOrNull()
-                amount?.let { CardPaymentReceipt(parser.getBankName(), match.groupValues.getOrNull(2), it, "INR") }
+                amount?.let { CardPaymentReceipt(parser.getBankName(), match.groupValues.getOrNull(2), it, CURRENCIES[parser.getBankName()] ?: "INR") }
             }
     }
 }

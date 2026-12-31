@@ -1,5 +1,16 @@
 {
   "samples": {
+    "ADIB Egypt": {
+      "sender": "ADIB EGYPT",
+      "message": "Your account ending in 4444 has been credited the amount of 200.00 for an IPN transfer from TEST NAME on 2026-03-02 12:30 Txn Ref: ab12cd34 For further details please call 10000",
+      "currency": "EGP",
+      "amount": "200.00",
+      "type": "INCOME",
+      "merchant": "TEST NAME",
+      "accountLast4": "4444",
+      "reference": "ab12cd34",
+      "balance": null
+    },
     "ALECU": {
       "sender": "39872",
       "message": "ALEC Alert - A debit transaction from WE EGIES     ;12345 ;AUTOPAY for $177.33 on account *1=01 was posted on Mar 30, 2026. Reply STOP to stop all texts.",
@@ -934,6 +945,17 @@
       "accountLast4": null,
       "reference": "26106452201270",
       "balance": "5879"
+    },
+    "NBK Egypt": {
+      "sender": "NBK-Egypt",
+      "message": "تم رد التحويل اللحظى إلى حسابكم رقم 61234****** بمبلغ 250 جم إلى TEST NAME يوم 2026-03-05 الساعة 10:30:10 رقم التحويل 111122223333 الرصيد الحالى 1250.00 للمزيد اتصل بـ10000",
+      "currency": "EGP",
+      "amount": "250",
+      "type": "INCOME",
+      "merchant": "InstaPay Refund",
+      "accountLast4": "1234",
+      "reference": "111122223333",
+      "balance": "1250.00"
     },
     "NMB Bank Tanzania": {
       "sender": "NMB",

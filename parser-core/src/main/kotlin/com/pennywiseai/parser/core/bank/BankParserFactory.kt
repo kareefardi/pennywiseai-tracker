@@ -121,6 +121,8 @@ object BankParserFactory {
         ArabBankParser(),  // Arab Bank (Egypt) — multi-currency card, English + Arabic SMS
         NationalBankOfEgyptParser(),  // National Bank of Egypt / NBE (Egypt) — Arabic SMS (#762)
         BanqueMisrParser(),  // Banque Misr (Egypt) — sender "Banque Misr", Arabic account + English/Arabic card SMS
+        NBKEgyptParser(),  // National Bank of Kuwait - Egypt — sender "NBK-Egypt", Arabic + English SMS
+        ADIBEgyptParser(),  // Abu Dhabi Islamic Bank - Egypt — senders "ADIB", "ADIB EGYPT"; reads EGP messages only
         JordanIslamicBankParser(),  // Jordan Islamic Bank (Jordan) — JIB, Arabic SMS
         IslamicInternationalArabBankParser(),  // Islamic International Arab Bank (Jordan) — ARABIISLAMI
         BankAlEtihadParser(),  // Bank al Etihad (Jordan) — BankEtihad

@@ -11,6 +11,114 @@ import java.math.BigDecimal
 
 class CIBEgyptParserTest {
     @TestFactory
+    fun `reads debit card, deposit, salary and transfer messages`(): List<DynamicTest> =
+        ParserTestUtils.runTestSuite(CIBEgyptParser(), listOf(
+            ParserTestCase(
+                name = "Debit card purchase",
+                message = "تم خصم مبلغ  EGP 120.50 من بطاقة الخصم المباشر المنتهية بـ **2222 عند Test Shop في 05/03/26 11:15 ، الرصيد المتاح 900.25 EGP",
+                sender = "CIB",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("120.50"),
+                    currency = "EGP",
+                    type = TransactionType.EXPENSE,
+                    merchant = "Test Shop",
+                    accountLast4 = "2222",
+                    balance = BigDecimal("900.25"),
+                    isFromCard = true
+                )
+            ),
+            ParserTestCase(
+                name = "Debit card reversal",
+                message = "تم اضافة المعاملة من Test Shop بقيمة 5.00 EGP إلى بطاقتك المنتهية بـ **2222 . الرصيد المتاح EGP 905.25",
+                sender = "CIB",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("5.00"),
+                    currency = "EGP",
+                    type = TransactionType.INCOME,
+                    merchant = "Test Shop",
+                    accountLast4 = "2222",
+                    balance = BigDecimal("905.25"),
+                    isFromCard = true
+                )
+            ),
+            ParserTestCase(
+                name = "Late debit card reversal",
+                message = "تم اضافة المعاملة الخاصة بـ Test Shop CAIRO على بطاقتكم المنتهية بـ 2222 بقيمة EGP 30.40 بتاريخ 05-03-2026 ",
+                sender = "CIB",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("30.40"),
+                    currency = "EGP",
+                    type = TransactionType.INCOME,
+                    merchant = "Test Shop CAIRO",
+                    accountLast4 = "2222",
+                    isFromCard = true
+                )
+            ),
+            ParserTestCase(
+                name = "Cash deposit",
+                message = " تم إيداع مبلغ 2000.00 EGP  في CIB TEST ATM في بطاقتك المنتهية بـ **2222 بتاريخ 05/03/26 11:20 ،الرصيد المتاح 2900.25 EGP",
+                sender = "CIB",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("2000.00"),
+                    currency = "EGP",
+                    type = TransactionType.INCOME,
+                    merchant = "Cash Deposit",
+                    accountLast4 = "2222",
+                    balance = BigDecimal("2900.25"),
+                    isFromCard = true
+                )
+            ),
+            ParserTestCase(
+                name = "Salary",
+                message = "عميلنا العزيز لقد تم تحويل مبلغ USD1,000.50 على حسابكم لدينا من جهة العمل",
+                sender = "CIB",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("1000.50"),
+                    currency = "USD",
+                    type = TransactionType.INCOME,
+                    merchant = "Salary",
+                    expectNullAccountLast4 = true
+                )
+            ),
+            ParserTestCase(
+                name = "Salary notice",
+                message = "عميلنا العزيز سوف يتم تحويل مبلغ USD1,000.50 على حسابكم لدينا من جهة العمل بتاريخ حق 05/03/2026",
+                sender = "CIB",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("1000.50"),
+                    currency = "USD",
+                    type = TransactionType.INCOME,
+                    merchant = "Salary"
+                )
+            ),
+            ParserTestCase(
+                name = "Transfer to another account",
+                message = "Your account ending with ********4444 is debited with amount USD 50.75DR On 05 MAR 2026 with transfer to  another account.  For more information, please contact 10000. ",
+                sender = "CIB",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("50.75"),
+                    currency = "USD",
+                    type = TransactionType.TRANSFER,
+                    merchant = "Account Transfer",
+                    accountLast4 = "4444",
+                    fromAccount = "4444"
+                )
+            ),
+            ParserTestCase(
+                name = "Declined debit card",
+                message = "تم رفض المعاملة على بطاقتك المنتهية بـ **2222 من Test Shop بقيمة 75.00 EGP لعدم كفاية الرصيد. الرصيد المتاح 10.00 EGP",
+                sender = "CIB",
+                shouldParse = false
+            ),
+            ParserTestCase(
+                name = "Card bill reminder",
+                message = "عميلنا العزيز، سيتم خصم 1000.00 جم من حسابكم لسداد بطاقتك المنتهية بـ 1111  في 15/10",
+                sender = "CIB",
+                shouldParse = false
+            )
+        ))
+
+    @TestFactory
     fun `CIB availability uses only the verified card purchase and EGP field`(): List<DynamicTest> {
         val card = "Your credit card ending with#1234 was charged for USD 20.00 at TEST SHOP on 01/01/30 at 10:00."
         val label = "Card available limit is"
