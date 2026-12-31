@@ -217,7 +217,9 @@ open class TransactionRepository @Inject constructor(
      */
     suspend fun unmarkTransferPair(transactionId: Long): Boolean = goalRepository.writeAndCap(transactionId) {
         val unpaired = transactionDao.getTransactionById(transactionId)?.let { unpairedRows(it) } ?: return@writeAndCap false
-        unpaired.forEach { updateTransaction(it) }
+        // Stamped as edited, so OwnTransferMatcher doesn't pair them again.
+        val now = LocalDateTime.now()
+        unpaired.forEach { updateTransaction(it.copy(updatedAt = now)) }
         true
     }
 

@@ -76,6 +76,7 @@ class OptimizedSmsReaderWorker @AssistedInject constructor(
     private val generateIncomeAutopayUseCase: com.pennywiseai.tracker.domain.usecase.GenerateIncomeAutopayUseCase,
     private val smsTransferLinker: com.pennywiseai.tracker.data.manager.SmsTransferLinker,
     private val cardBillMatcher: com.pennywiseai.tracker.data.manager.CardBillMatcher,
+    private val ownTransferMatcher: com.pennywiseai.tracker.data.manager.OwnTransferMatcher,
     taughtTemplatesStore: com.pennywiseai.tracker.data.preferences.TaughtTemplatesStore
 ) : CoroutineWorker(appContext, workerParams) {
     private val bankAccountMerges = BankAccountMergeStore(appContext)
@@ -373,6 +374,15 @@ class OptimizedSmsReaderWorker @AssistedInject constructor(
                 } catch (e: Exception) {
                     if (e is kotlinx.coroutines.CancellationException) throw e
                     Log.e(TAG, "Card bill matching failed: ${e.message}", e)
+                }
+                // After the card bills, so a card payment isn't taken for a transfer.
+                try {
+                    if (ownTransferMatcher.match() > 0) {
+                        com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(applicationContext)
+                    }
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    Log.e(TAG, "Own transfer matching failed: ${e.message}", e)
                 }
                 cursorToPersist?.let { now ->
                     if (unsettled == 0 || recorder.givesUpOnFailedSaves) persistScanState(now, needsFullScan)

@@ -979,6 +979,14 @@ interface TransactionDao {
     """)
     suspend fun getUnlinkedTransfers(): List<TransactionEntity>
 
+    /** Live money in and out since [since] whose message may name Egypt's instant payment network. */
+    @Query("""
+        SELECT * FROM transactions
+        WHERE is_deleted = 0 AND transaction_type IN ('EXPENSE', 'INCOME') AND date_time >= :since
+        AND (sms_body LIKE '%instapay%' OR sms_body LIKE '%IPN%' OR sms_body LIKE '%لحظ%')
+    """)
+    suspend fun getInstantPayments(since: LocalDateTime): List<TransactionEntity>
+
     @Query("SELECT * FROM transactions WHERE transfer_pair_id = :pairId AND id != :id AND is_deleted = 0 LIMIT 1")
     suspend fun getLivePairPartner(pairId: String, id: Long): TransactionEntity?
 

@@ -76,7 +76,8 @@ class SmsTransactionProcessor @Inject constructor(
     private val scanPreferences: ScanPreferences,
     private val transactionEvents: TransactionEvents,
     private val smsTransferLinker: SmsTransferLinker,
-    private val cardBillMatcher: CardBillMatcher
+    private val cardBillMatcher: CardBillMatcher,
+    private val ownTransferMatcher: OwnTransferMatcher
 ) {
     private val bankAccountMerges = BankAccountMergeStore(appContext)
     companion object {
@@ -413,6 +414,14 @@ class SmsTransactionProcessor @Inject constructor(
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
                     Log.w(TAG, "Card bill matching failed for $rowId: ${e.message}")
+                }
+
+                // The other side of an InstaPay transfer between the user's own accounts?
+                try {
+                    ownTransferMatcher.matchRecent()
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    Log.w(TAG, "Own transfer matching failed for $rowId: ${e.message}")
                 }
 
                 // Trigger widget refresh for the transaction-derived widgets

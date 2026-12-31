@@ -106,6 +106,7 @@ class SmsTransactionProcessorMoneyAlertsTest {
         transactionEvents = events,
         smsTransferLinker = linker,
         cardBillMatcher = mockk(relaxed = true),
+        ownTransferMatcher = mockk(relaxed = true),
     )
 
     /** Database transactions open right now, and how many were rolled back by a throw. */
