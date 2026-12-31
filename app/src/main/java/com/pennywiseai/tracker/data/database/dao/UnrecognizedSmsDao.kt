@@ -47,8 +47,11 @@ interface UnrecognizedSmsDao {
     @Query("UPDATE unrecognized_sms SET is_deleted = 0, reported = 0, received_at = :receivedAt WHERE id = :id")
     suspend fun revive(id: Long, receivedAt: LocalDateTime)
 
-    /** Every kept message about a payment since [since], hidden ones included. */
-    @Query("SELECT * FROM unrecognized_sms WHERE received_at >= :since AND sms_body LIKE '%payment%' AND sms_body LIKE '%received%'")
+    /** Every kept message about a payment since [since], hidden ones included. "الائتمانية" is a credit card's in Arabic receipts. */
+    @Query("""
+        SELECT * FROM unrecognized_sms WHERE received_at >= :since
+        AND ((sms_body LIKE '%payment%' AND sms_body LIKE '%received%') OR sms_body LIKE '%الائتمانية%')
+    """)
     suspend fun getPaymentMessagesSince(since: LocalDateTime): List<UnrecognizedSmsEntity>
 
     @Query("SELECT * FROM unrecognized_sms WHERE sender = :sender AND sms_body = :smsBody LIMIT 1")

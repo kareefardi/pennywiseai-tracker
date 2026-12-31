@@ -70,6 +70,20 @@ class CardBillMatcherTest {
     }
 
     @Test
+    fun `an Arabic receipt finds its bill too`() {
+        listOf(
+            "تم سداد مبلغ 1234.56 جم فى بطاقتكم الائتمانية المنتهية بـ 1111 بتاريخ 01-02-26" to "1234.56",
+            "تم تنفيذ تحويل لحظي بمبلغ 700.00 جم إلى بطاقتك الائتمانية المنتهية بـ 1111 بتاريخ 01-02-26" to "700.00",
+        ).forEach { (message, amount) ->
+            row("2000", CREDIT, paidAt.minusDays(20), "CIB Egypt", "1111", "Shop") { copy(currency = "EGP") }
+            runBlocking { matcher.keep("CIB", message, paidAt) }
+            val debit = row(amount, bank = "NBK Egypt", account = "1234", merchant = "InstaPay Transfer") { copy(currency = "EGP") }
+            match()
+            assertEquals("CIB Egypt_1111", paysCard(debit))
+        }
+    }
+
+    @Test
     fun `two debits that both fit are both left alone`() {
         purchase()
         receipt()
