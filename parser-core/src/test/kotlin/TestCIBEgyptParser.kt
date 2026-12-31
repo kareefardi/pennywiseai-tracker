@@ -105,6 +105,45 @@ class CIBEgyptParserTest {
                 )
             ),
             ParserTestCase(
+                name = "Instant purchase refunded",
+                message = "يرجى العلم انه تم تنفيذ معاملة استرداد نقدي من خلال شبكة المدفوعات اللحظية من التاجر Test Shop بمبلغ 40.00 جم إلى حسابك المنتهي بـ ****4444 برقم مرجعي ab12cd34 بتاريخ 05-03-26 11:15 للمزيد، برجاء الاتصال بـ 10000",
+                sender = "CIB",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("40.00"),
+                    currency = "EGP",
+                    type = TransactionType.INCOME,
+                    merchant = "Test Shop",
+                    accountLast4 = "4444",
+                    reference = "ab12cd34"
+                )
+            ),
+            ParserTestCase(
+                name = "Credit card cashback",
+                message = "لقد تم إضافة كاش باك بقيمة 25.00 جم على بطاقتكم الائتمانية المنتهية بـ 1111",
+                sender = "CIB",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("25.00"),
+                    currency = "EGP",
+                    type = TransactionType.INCOME,
+                    merchant = "Cashback",
+                    accountLast4 = "1111",
+                    isFromCard = true
+                )
+            ),
+            ParserTestCase(
+                name = "Refund from a merchant with a dot in its name",
+                message = "The transaction on your credit card#1111  from EXAMPLE.COM  with USD 5.00 on 05/03/26  at 05:14 has been refunded. Please try again. Thank you",
+                sender = "CIB",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("5.00"),
+                    currency = "USD",
+                    type = TransactionType.INCOME,
+                    merchant = "EXAMPLE.COM",
+                    accountLast4 = "1111",
+                    isFromCard = true
+                )
+            ),
+            ParserTestCase(
                 name = "Declined debit card",
                 message = "تم رفض المعاملة على بطاقتك المنتهية بـ **2222 من Test Shop بقيمة 75.00 EGP لعدم كفاية الرصيد. الرصيد المتاح 10.00 EGP",
                 sender = "CIB",

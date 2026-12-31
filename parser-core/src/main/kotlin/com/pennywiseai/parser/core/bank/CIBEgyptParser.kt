@@ -17,6 +17,8 @@ import java.math.BigDecimal
  * - Instant transfer received: "تم تنفيذ تحويل لحظي بمبلغ <amt> جم إلى حسابك المنتهي بـ ****<acct> من <name> برقم مرجعي <ref>"
  * - Instant transfer sent: "تم تنفيذ تحويل لحظي بمبلغ <amt> جم من حسابك المنتهي بـ ****<acct> برقم مرجعي <ref>"
  * - Instant purchase: "تم تنفيذ عملية شراء لحظي من حسابك المنتهي بـ ****<acct> بمبلغ <amt> جم من <merchant> برقم مرجعي <ref> ... الرصيد المتاح <bal> جم"
+ * - Instant purchase refunded: "تم تنفيذ معاملة استرداد نقدي من خلال شبكة المدفوعات اللحظية من التاجر <merchant> بمبلغ <amt> جم إلى حسابك المنتهي بـ ****<acct> برقم مرجعي <ref>"
+ * - Credit card cashback: "لقد تم إضافة كاش باك بقيمة <amt> جم على بطاقتكم الائتمانية المنتهية بـ <last4>"
  * - Credit card refund: "لقد تم رد EGP<amt> على بطاقتكم الائتمانية المنتهية بـ# <last4> من <merchant> ."
  * - Debit card purchase: "تم خصم مبلغ EGP <amt> من بطاقة الخصم المباشر المنتهية بـ **<last4> عند <merchant> في <date> <time> ، الرصيد المتاح <bal> EGP"
  * - Debit card reversal: "تم اضافة المعاملة من <merchant> بقيمة <amt> EGP إلى بطاقتك المنتهية بـ **<last4> . الرصيد المتاح EGP <bal>"
@@ -110,6 +112,18 @@ class CIBEgyptParser : BankParser() {
             Regex("""${WORD_START}تم\s+تنفيذ\s+عملية\s+شراء\s+لحظي\s+من\s+حسابك\s+المنتهي\s+$ENDING\s*(?<acct>[*Xx\d]+)\s+بمبلغ\s+$AMT\s*$CUR(?:\s+من\s+(?<m>.+?)\s+برقم\s+مرجعي)?"""),
             TransactionType.EXPENSE,
             label = "Instant Purchase"
+        ),
+        Shape(
+            Regex("""${WORD_START}تم\s+تنفيذ\s+معاملة\s+استرداد\s+نقدي\s+.*?من\s+التاجر\s+(?<m>.+?)\s+بمبلغ\s+$AMT\s*$CUR\s+[إا]لى\s+حسابك\s+المنتهي\s+$ENDING\s*(?<acct>[*Xx\d]+)"""),
+            TransactionType.INCOME,
+            label = "Instant Refund"
+        ),
+        Shape(
+            Regex("""${WORD_START}تم\s+[إا]ضافة\s+كاش\s+باك\s+بقيمة\s+$AMT\s*$CUR\s+على\s+بطاقتكم\s+الائتمانية\s+المنتهية\s+$ENDING\s*(?<acct>[*Xx\d]+)(?<m>)"""),
+            TransactionType.INCOME,
+            isFromCard = true,
+            isCreditCard = true,
+            label = "Cashback"
         ),
         Shape(
             Regex("""${WORD_START}تم\s+رد\s+(?<cur>[A-Z]{3})\s*$AMT\s+على\s+بطاقتكم\s+الائتمانية\s+المنتهية\s+$ENDING\s*#?\s*(?<acct>[*Xx\d]+)(?:\s+من\s+(?<m>.+?)>?\s*\.(?:\s|$))?"""),
@@ -333,7 +347,7 @@ class CIBEgyptParser : BankParser() {
         // Pattern 2: Refund transaction - "from ORACLE IRELAND with"
         if (lowerMessage.contains("refunded")) {
             val fromMerchantPattern = Regex(
-                """from\s+([A-Z0-9\s\/&\-]+?)\s+with\s+[A-Z]{3}""",
+                """from\s+([A-Z0-9\s\/&\-.]+?)\s+with\s+[A-Z]{3}""",
                 RegexOption.IGNORE_CASE
             )
             fromMerchantPattern.find(message)?.let { match ->
