@@ -93,6 +93,26 @@ class CardBillMatcherTest {
     }
 
     @Test
+    fun `of equal debits the one that came with the receipt is the bill`() {
+        purchase()
+        receipt()
+        val earlier = row("26266", at = paidAt.minusDays(1))
+        val instant = row("26266", at = paidAt.minusMinutes(1))
+        match()
+        assertEquals("ICICI Bank_9006", paysCard(instant))
+        assertNull(paysCard(earlier))
+    }
+
+    @Test
+    fun `two equal debits that both came with the receipt are both left alone`() {
+        purchase()
+        receipt()
+        val debits = listOf(row("26266", at = paidAt.minusMinutes(1)), row("26266", at = paidAt.minusMinutes(2)))
+        match()
+        debits.forEach { assertNull(paysCard(it)) }
+    }
+
+    @Test
     fun `without the card's purchases the bill is the only record of that spending`() {
         purchase(card = "1234")
         purchase(at = paidAt.minusDays(90))

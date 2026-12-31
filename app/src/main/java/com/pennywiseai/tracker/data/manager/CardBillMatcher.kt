@@ -21,7 +21,7 @@ import javax.inject.Singleton
  * Unrecognized SMS row and matched to the one debit it can be.
  *
  * It only marks a row when it's sure, as a wrong mark hides real spending from a budget:
- * nothing happens when several rows fit, or when most of the card's purchases aren't tracked.
+ * nothing happens when several rows fit (and not just one came with the receipt), or when most of the card's purchases aren't tracked.
  */
 @Singleton
 class CardBillMatcher @Inject constructor(
@@ -57,7 +57,7 @@ class CardBillMatcher @Inject constructor(
                 .filter { it.amount.compareTo(receipt.amount) == 0 && !(it.bankName == receipt.bankName && it.accountNumber == card) }
                 .filter { it.isDealtWith || it.mayBeBill() }
                 .let { rows -> rows.filterNot { row -> row.isDeleted && rows.any { !it.isDeleted && it.isSamePayment(row) } } }
-                .singleOrNull() ?: continue
+                .let { rows -> rows.singleOrNull() ?: rows.singleOrNull { it.leftWith(at) } } ?: continue
             if (bill.isDealtWith) continue
             marked += transactionDao.setPaysCard(bill.id, IgnoredAccountsStore.keyFor(receipt.bankName, card))
         }
@@ -82,6 +82,10 @@ class CardBillMatcher @Inject constructor(
         loanId == null && !NOT_A_BILL.containsMatchIn(merchantName) &&
             isFiledAsCardBill && !splitDao.hasSplits(id)
 
+    /** Whether the debit's message came with the receipt's: an instant transfer texts both sides at once. */
+    private fun TransactionEntity.leftWith(receiptAt: LocalDateTime): Boolean =
+        dateTime >= receiptAt.minusMinutes(INSTANT_MINUTES) && dateTime <= receiptAt.plusMinutes(INSTANT_MINUTES)
+
     /** No spending as it is, or marked already. It may well be the payment, so no other row is taken for it. */
     private val TransactionEntity.isDealtWith: Boolean
         get() = transactionType == TransactionType.TRANSFER || isDeleted || excludedFromAnalytics || paysCard != null
@@ -96,6 +100,9 @@ class CardBillMatcher @Inject constructor(
         const val BILLED_DAYS = 62L
         const val DAYS_BEFORE = 3L
         const val DAYS_AFTER = 1L
+
+        /** Tells equal debits days or hours apart from the one that is this payment. */
+        const val INSTANT_MINUTES = 5L
 
         /** Purchases must come to at least half the bill. */
         val TRACKED_SHARE = BigDecimal(2)
