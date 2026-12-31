@@ -17,6 +17,14 @@
     </plurals>
     <string name="analytics_refund_note">Total is net of %1$s in refunds. Category bars can\'t go below zero, so they may add up to more than the total shown.</string>
     <string name="analytics_category_rounding_note">Converted category amounts can round differently from the spending total.</string>
+    <!-- %1$d = percent of the transactions shown that have a category -->
+    <string name="analytics_coverage_title">%1$d%% of transactions categorized</string>
+    <!-- %1$d = transactions without a category, %2$d = percent of the money that has one -->
+    <plurals name="analytics_coverage_left">
+        <item quantity="one">%1$d needs a category · %2$d%% categorized by amount</item>
+        <item quantity="other">%1$d need a category · %2$d%% categorized by amount</item>
+    </plurals>
+    <string name="analytics_coverage_amount">%1$d%% categorized by amount</string>
     <string name="analytics_top_tags">Top Tags</string>
     <string name="analytics_top_merchants">Top Merchants</string>
     <string name="analytics_by_account">By Account</string>

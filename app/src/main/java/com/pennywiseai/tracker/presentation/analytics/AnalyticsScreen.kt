@@ -31,6 +31,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
+import com.pennywiseai.tracker.data.database.entity.BuiltinCategoryNames
 import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.presentation.common.TimePeriod
 import com.pennywiseai.tracker.presentation.common.chipLabel
@@ -483,6 +484,11 @@ private fun BreakdownSection(
 
         when (groupBy) {
             AnalyticsGroupBy.CATEGORY -> {
+                uiState.categoryCoverage?.let { coverage ->
+                    CategoryCoverageRow(coverage) {
+                        drillDown(uiState.categoryDrillDown(BuiltinCategoryNames.current("Others")))
+                    }
+                }
                 val targetView = categoryViewType.takeIf { chartOffered } ?: CategoryViewType.LIST
                 AnimatedContent(
                     targetState = targetView,
@@ -917,6 +923,50 @@ private fun Footnote(text: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = Spacing.sm)
     )
+}
+
+/** How much has a category; while some doesn't, a tap lists what's left. */
+@Composable
+private fun CategoryCoverageRow(coverage: CategoryCoverage, onClick: () -> Unit) {
+    val open = coverage.uncategorizedCount > 0
+    GroupedRow(
+        position = ListItemPosition.Single,
+        onClick = if (open) onClick else null,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.smd)
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(
+                text = stringResource(R.string.analytics_coverage_title, coverage.countPercent),
+                style = PennyWiseText.rowTitle
+            )
+            LinearProgressIndicator(
+                progress = { coverage.countPercent / 100f },
+                modifier = Modifier.fillMaxWidth().height(Dimensions.Component.progressBarHeight)
+            )
+            Text(
+                text = if (open) {
+                    pluralStringResource(
+                        R.plurals.analytics_coverage_left,
+                        coverage.uncategorizedCount,
+                        coverage.uncategorizedCount,
+                        coverage.amountPercent
+                    )
+                } else {
+                    stringResource(R.string.analytics_coverage_amount, coverage.amountPercent)
+                },
+                style = PennyWiseText.rowSubtitle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (open) {
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                modifier = Modifier.size(Dimensions.Icon.inline),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 }
 
 /** The way to Money insights, named: as an icon in the top bar it said nothing. */

@@ -447,6 +447,14 @@ class AnalyticsViewModel @Inject constructor(
                     else amount
                 }
 
+                // Filtered to some categories, it would only ever say 0 or 100.
+                val categoryCoverage = if (categoryFilterSet != null) null else {
+                    categoryCoverageOf(categoryFilteredWithSplits) { amount, currency ->
+                        if (isUnified) currencyConversionService.convertAmountOrNull(amount, currency, displayCurrency)
+                        else amount
+                    }
+                }
+
                 // When refunds over-net a category, its bar floors at zero while the full
                 // refund still comes off the total — so the bars can sum above the headline
                 // total. Surface the netted refund only when that actually happens, so the
@@ -622,6 +630,7 @@ class AnalyticsViewModel @Inject constructor(
                 AnalyticsUiState(
                     totalSpending = totalSpending,
                     categoryBreakdown = categoryBreakdown,
+                    categoryCoverage = categoryCoverage,
                     topMerchants = merchantBreakdown,
                     transactionCount = counted.size,
                     currency = displayCurrency,
@@ -834,6 +843,8 @@ internal data class AnalyticsCurrencyScope(val currency: String, val unified: Bo
 data class AnalyticsUiState(
     val totalSpending: BigDecimal = BigDecimal.ZERO,
     val categoryBreakdown: List<CategoryData> = emptyList(),
+    /** Null while filtered by category, or with nothing to show. */
+    val categoryCoverage: CategoryCoverage? = null,
     val topMerchants: List<MerchantData> = emptyList(),
     val transactionCount: Int = 0,
     val currency: String = "",

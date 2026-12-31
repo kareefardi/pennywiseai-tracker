@@ -69,6 +69,25 @@ class AnalyticsCategoryBreakdownTest {
         assertEquals(listOf(75f, 50f, 0f), breakdown.map { it.percentage })
     }
 
+    @Test
+    fun `coverage counts transactions and money apart, and rounds down`() = runBlocking {
+        val source = listOf(row(1, "Food", 10), row(2, "Health", 10), row(3, "Others", 980), row(4, "", 1))
+        assertEquals(CategoryCoverage(4, uncategorizedCount = 2, amountPercent = 1), coverage(source))
+        assertEquals(50, coverage(source)?.countPercent)
+    }
+
+    @Test
+    fun `a split is categorized, but its Others part isn't covered money`() = runBlocking {
+        assertEquals(CategoryCoverage(1, 0, 75), coverage(listOf(row(1, "Others", 40, "Food" to 30, "Others" to 10))))
+    }
+
+    @Test
+    fun `nothing to show has no coverage`() = runBlocking {
+        assertEquals(null, coverage(emptyList()))
+    }
+
+    private suspend fun coverage(source: List<TransactionWithSplits>) = categoryCoverageOf(source) { amount, _ -> amount }
+
     private suspend fun breakdown(categories: Set<String>?, source: List<TransactionWithSplits> = rows): List<CategoryData> {
         val type = TransactionTypeFilter.SPENDING
         val parentOf = if (categories == null) parents else emptyMap()
